@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 859f103c1c2d1884db2cd04c8ac46cde, type: 3}
-  m_Name: Zombie
+  m_Name: IMPZombieData
   m_EditorClassIdentifier: Assembly-CSharp::ZombieData
-  maxHealth: 100
+  maxHealth: 150
   moveSpeed: 0.75
   damage: 25
   attackRange: 2
@@ -20,7 +20,7 @@ MonoBehaviour:
   hitTime: 1
   attackParticles: {fileID: 8771972552311404799, guid: bbf9e36a48d6c5648a13889afab076fd, type: 3}
   deathParticles: {fileID: 7782058833383200783, guid: fb3706a4d1a82984a85770cf28275fe7, type: 3}
-  attackSound: zombie_attack
-  deathSound: zombie_die
-  appearSound: zombie_appear
+  attackSound: imp_attack
+  deathSound: imp_death
+  appearSound: imp_appear
   hitSound: zombie_hit
