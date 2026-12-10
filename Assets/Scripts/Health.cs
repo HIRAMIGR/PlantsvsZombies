@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
-
+ 
 public class Health : MonoBehaviour
 {
     [SerializeField]
@@ -12,9 +12,9 @@ public class Health : MonoBehaviour
     private UnityEvent OnTakeDamage;
     [SerializeField]
     private LossHealthEvent[] lossHealthEvents;
-    private float CurrentHealth;
+    private float currentHealth;
     private float maxHealth;
-    public bool IsDead => CurrentHealth <= 0;
+    public bool IsDead => currentHealth <= 0;
     public void SetMaxHealth(float health)
     {
         maxHealth = health;
@@ -22,20 +22,24 @@ public class Health : MonoBehaviour
     public void Initialize()
     {
         InitializeLossHealthEvents();
-        CurrentHealth = maxHealth;
+        currentHealth = maxHealth;
         UpdateHealthSlider();
     }
     private void UpdateHealthSlider()
     {
-        healthSlider.value = CurrentHealth / maxHealth;
+        healthSlider.value = currentHealth / maxHealth;
+    }
+    public void Die()
+    {
+        TakeDamage(currentHealth);
     }
     public void TakeDamage(float damage)
     {
-        CurrentHealth -= damage;
+        currentHealth -= damage;
         OnTakeDamage?.Invoke();
-        if (CurrentHealth <= 0)
+        if (currentHealth <= 0)
         {
-            CurrentHealth = 0;
+            currentHealth = 0;
             onDeath?.Invoke();
         }
         UpdateHealthSlider();
@@ -45,7 +49,8 @@ public class Health : MonoBehaviour
     {
         foreach (var lossHealthEvent in lossHealthEvents)
         {
-            if (!lossHealthEvent.hasTriggered && CurrentHealth / maxHealth <= lossHealthEvent.healthPercentage)
+            if (!lossHealthEvent.hasTriggered && currentHealth / maxHealth <=lossHealthEvent.healthPercentage
+            && !IsDead)
             {
                 lossHealthEvent.hasTriggered = true;
                 lossHealthEvent.onHealthLost?.Invoke();

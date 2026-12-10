@@ -1,17 +1,20 @@
 using UnityEngine;
-using System;
 using System.Collections;
+using System;
 public class Zombie : Character
 {
     [SerializeField]
     private ZombieData zombieData;
     private DetectTarget detectTarget;
-    private Health currentTarget;
+    protected Health currentTarget;
     public event Action<Zombie> onDie;
     public event Action onWin;
     public event Action<Zombie> RegisterEnemy;
     private bool hasWon;
-    private bool canAttack;
+    protected bool canAttack;
+    protected int currentLane;
+    public int CurrentLane { set { currentLane = value;}}
+    private bool isPlayingMovingAction;
     protected void RegisterEnemyZombie(Zombie enemy)
     {
         RegisterEnemy?.Invoke(enemy);
@@ -23,6 +26,13 @@ public class Zombie : Character
         detectTarget = GetComponent<DetectTarget>();
         detectTarget.SetRange(zombieData.attackRange);
     }
+    protected IEnumerator PlayMovingAction(string animationName)
+    {
+        isPlayingMovingAction = true;
+        characterAnimator.Play(animationName);
+        yield return characterAnimator.WaitForCurrentAnimation();
+        isPlayingMovingAction = false;
+    }
     public void Win()
     {
         characterAnimator.Play("Dance");
@@ -33,6 +43,7 @@ public class Zombie : Character
     }
     public override void Die()
     {
+        StopAllCoroutines();
         ActivateTargetDetection(false);
         SoundManager.instance.Play(zombieData.deathSound);
         PoolManager.Instance.GetObject(zombieData.deathParticles, transform.position);
@@ -47,12 +58,13 @@ public class Zombie : Character
         health.Initialize();
     }
     public override void Initialize()
-    {
-        base.Initialize();
-        canAttack = true;
-        ActivateTargetDetection(true);
-    }
-    private void ActivateTargetDetection(bool isActive)
+        {
+            base.Initialize();
+            isPlayingMovingAction = false;
+            canAttack = true;
+            ActivateTargetDetection(true);
+        }
+    protected void ActivateTargetDetection(bool isActive)
     {
         detectTarget.SetActive(isActive);
         if (isActive)
@@ -78,14 +90,14 @@ public class Zombie : Character
     }
     private void OnTriggerEnter(Collider other)
     {
-        if(other.CompareTag("House"))
+        if (other.CompareTag("House"))
         {
             onWin?.Invoke();
         }
     }
     private void Attack()
     {
-        if(!canAttack) return;
+        if (!canAttack) return;
         StartCoroutine(PerformAttack());
     }
     private IEnumerator PerformAttack()
@@ -96,7 +108,7 @@ public class Zombie : Character
         yield return new WaitForSeconds(zombieData.attackCooldown);
         currentTarget.TakeDamage(zombieData.damage);
         SoundManager.instance.Play(zombieData.hitSound);
-        PoolManager.Instance.GetObject(zombieData.attackParticles,currentTarget.transform.position);
+        PoolManager.Instance.GetObject(zombieData.attackParticles, currentTarget.transform.position);
         if (currentTarget.IsDead) currentTarget = null;
         yield return new WaitForSeconds(zombieData.attackCooldown);
         canAttack = true;
@@ -104,12 +116,15 @@ public class Zombie : Character
     private void Move()
     {
         transform.Translate(Vector3.forward * zombieData.moveSpeed * Time.deltaTime);
-        characterAnimator.Play("Walk");
+        if (!isPlayingMovingAction)
+        {
+            characterAnimator.Play("Walk");
+        }
     }
     private void OnTargetDetected(Health target)
     {
-        if(target.IsDead || currentTarget == target) return;
-        if(currentTarget != null)
+        if (target.IsDead || currentTarget == target) return;
+        if (currentTarget != null)
         {
             float distance = Vector3.Distance(transform.position, target.transform.position);
             float newDistance = Vector3.Distance(transform.position, currentTarget.transform.position);
